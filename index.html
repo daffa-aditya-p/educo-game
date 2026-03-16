@@ -775,7 +775,7 @@ class MenuScene extends Phaser.Scene {
 
     createButton(this, W / 2, H * 0.54, btnW, btnH, 'Tantangan Harian', 0x2196F3, function () {
       var levels = ['Level1Scene', 'Level2Scene', 'Level3Scene'];
-      var seed = (typeof DAILY_SEEDS !== 'undefined') ? DAILY_SEEDS : new Date().getDate();
+      var seed = (typeof DAILY_SEEDS !== 'undefined' && DAILY_SEEDS.getSeed) ? DAILY_SEEDS.getSeed() : new Date().getDate();
       var idx = Math.abs(seed) % levels.length;
       var h = document.getElementById('ui-header');
       var bn = document.getElementById('ui-bottom-nav');
@@ -821,7 +821,7 @@ class Level1Scene extends Phaser.Scene {
 
     this.correctCount = 0;
     this.remainingItems = WASTE_ITEMS.length;
-    this.timeLeft = (GAME_CONFIG.timer && GAME_CONFIG.timer.LEVEL_TIME) || 60;
+    this.timeLeft = (GAME_CONFIG.TIMER && GAME_CONFIG.TIMER.LEVEL) || 60;
     this.levelActive = true;
 
     this.timerText = this.add.text(W - 16, 30, '⏱ ' + this.timeLeft + 's', {
@@ -912,7 +912,7 @@ class Level1Scene extends Phaser.Scene {
           placed = true;
           if (obj.getData('type') === bin.type) {
             createParticleBurst(self, obj.x, obj.y, 0x4CAF50);
-            var pts = (GAME_CONFIG.scores && GAME_CONFIG.scores.CORRECT) || 10;
+            var pts = (GAME_CONFIG.SCORE && GAME_CONFIG.SCORE.CORRECT) || 10;
             self.game.scoreManager.addScore(pts);
             self.game.scoreManager.addXP(10);
             self.game.scoreManager.updateUI();
@@ -923,7 +923,7 @@ class Level1Scene extends Phaser.Scene {
               self.onLevelComplete();
             }
           } else {
-            var dedPts = (GAME_CONFIG.scores && GAME_CONFIG.scores.WRONG) || 5;
+            var dedPts = (GAME_CONFIG.SCORE && GAME_CONFIG.SCORE.WRONG) || 5;
             self.game.scoreManager.deductScore(dedPts);
             self.game.scoreManager.loseLife();
             self.game.scoreManager.updateUI();
@@ -1063,7 +1063,7 @@ class QuizScene extends Phaser.Scene {
     }
 
     var q = this.questions[idx];
-    var qTime = (GAME_CONFIG.timer && GAME_CONFIG.timer.QUIZ_TIME) || 15;
+    var qTime = (GAME_CONFIG.TIMER && GAME_CONFIG.TIMER.QUIZ_PER_QUESTION) || 15;
     this.qTimeLeft = qTime;
 
     var progress = this.add.text(W / 2, 24, 'Soal ' + (idx + 1) + ' / ' + this.questions.length, {
@@ -1119,7 +1119,7 @@ class QuizScene extends Phaser.Scene {
         }
         if (self.qTimeLeft <= 0) {
           self.answered = true;
-          var dedPts = (GAME_CONFIG.scores && GAME_CONFIG.scores.QUIZ_WRONG) || 5;
+          var dedPts = (GAME_CONFIG.SCORE && GAME_CONFIG.SCORE.QUIZ_WRONG) || 5;
           self.game.scoreManager.deductScore(dedPts);
           self.game.scoreManager.updateUI();
           self.time.delayedCall(800, function () { self.nextQuestion(); });
@@ -1139,7 +1139,7 @@ class QuizScene extends Phaser.Scene {
 
     if (selected === correct) {
       this.correctAnswers++;
-      var pts = (GAME_CONFIG.scores && GAME_CONFIG.scores.QUIZ_CORRECT) || 15;
+      var pts = (GAME_CONFIG.SCORE && GAME_CONFIG.SCORE.QUIZ_CORRECT) || 15;
       this.game.scoreManager.addScore(pts);
       this.game.scoreManager.addXP(10);
       // Green flash
@@ -1151,7 +1151,7 @@ class QuizScene extends Phaser.Scene {
         duration: 120, yoyo: true
       });
     } else {
-      var ded = (GAME_CONFIG.scores && GAME_CONFIG.scores.QUIZ_WRONG) || 5;
+      var ded = (GAME_CONFIG.SCORE && GAME_CONFIG.SCORE.QUIZ_WRONG) || 5;
       this.game.scoreManager.deductScore(ded);
       // Red flash + shake
       bgGraphics.clear();
@@ -1179,15 +1179,12 @@ class QuizScene extends Phaser.Scene {
     var H = this.cameras.main.height;
 
     var threshold = 0;
-    if (GAME_CONFIG.unlockScores) {
-      if (Array.isArray(GAME_CONFIG.unlockScores)) {
-        threshold = GAME_CONFIG.unlockScores[this.currentLevel] || 0;
-      } else {
-        threshold = GAME_CONFIG.unlockScores['level' + (this.currentLevel + 1)] || 0;
-      }
+    if (GAME_CONFIG.UNLOCK_SCORE) {
+      var levelKey = 'LEVEL' + (this.currentLevel + 1);
+      threshold = GAME_CONFIG.UNLOCK_SCORE[levelKey] || 0;
     }
 
-    var score = this.game.scoreManager.score || 0;
+    var score = this.game.scoreManager.ecoScore || 0;
     this.game.scoreManager.save && this.game.scoreManager.save();
 
     if (score >= threshold) {
@@ -1462,7 +1459,7 @@ class Level3Scene extends Phaser.Scene {
     this.CLEAN = 0;
     this.POLLUTED = 1;
     this.movesLeft = 15;
-    this.timeLeft = (GAME_CONFIG.timer && GAME_CONFIG.timer.LEVEL_TIME) || 60;
+    this.timeLeft = (GAME_CONFIG.TIMER && GAME_CONFIG.TIMER.LEVEL) || 60;
     this.levelActive = true;
     this.selectedTile = null;
     this.processing = false;
@@ -1730,7 +1727,7 @@ class Level3Scene extends Phaser.Scene {
     });
 
     // Score for matched tiles
-    var pts = matchArr.length * ((GAME_CONFIG.scores && GAME_CONFIG.scores.CORRECT) || 10);
+    var pts = matchArr.length * ((GAME_CONFIG.SCORE && GAME_CONFIG.SCORE.CORRECT) || 10);
     this.game.scoreManager.addScore(pts);
     this.game.scoreManager.addXP(matchArr.length * 2);
     this.game.scoreManager.updateUI();
