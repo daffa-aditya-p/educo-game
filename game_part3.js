@@ -25,7 +25,7 @@ class Level4Scene extends Phaser.Scene {
 
     this.scenarios = (typeof ENERGY_SCENARIOS !== 'undefined' && ENERGY_SCENARIOS.length > 0)
       ? ENERGY_SCENARIOS.slice(0, 5)
-      : this._defaultScenarios();
+      : Level4Scene.getDefaultScenarios();
     this.currentScenario = 0;
     this.renewableCount = 0;
     this.totalScore = 0;
@@ -60,7 +60,7 @@ class Level4Scene extends Phaser.Scene {
     this.events.once('shutdown', this._shutdown, this);
   }
 
-  _defaultScenarios() {
+  static getDefaultScenarios() {
     return [
       {
         name: 'Pembangkit Listrik Kota',
@@ -963,6 +963,7 @@ class Level5Scene extends Phaser.Scene {
         });
       } else {
         self.p3Processing = false;
+        var WATER_CLEAN_WIN_THRESHOLD = 0.78;
         // Check if mostly clean
         var clean = 0;
         for (var r = 0; r < self.p3Rows; r++) {
@@ -970,7 +971,7 @@ class Level5Scene extends Phaser.Scene {
             if (self.p3Grid[r][c] === self.p3Clean) clean++;
           }
         }
-        if (clean >= Math.ceil(self.p3Rows * self.p3Cols * 0.78)) {
+        if (clean >= Math.ceil(self.p3Rows * self.p3Cols * WATER_CLEAN_WIN_THRESHOLD)) {
           self.endPhase3();
         } else if (self.p3Moves <= 0) {
           self.endPhase3();
@@ -1002,7 +1003,7 @@ class Level5Scene extends Phaser.Scene {
 
     var allScenarios = (typeof ENERGY_SCENARIOS !== 'undefined' && ENERGY_SCENARIOS.length > 0)
       ? ENERGY_SCENARIOS.slice()
-      : new Level4Scene()._defaultScenarios();
+      : Level4Scene.getDefaultScenarios();
     Phaser.Utils.Array.Shuffle(allScenarios);
     var scenarios = allScenarios.slice(0, 2);
     this.p4Scenarios = scenarios;
@@ -1469,6 +1470,7 @@ class ProfileScene extends Phaser.Scene {
     var skinBtnW = 60;
     var skinStartX = W / 2 - (skinTones.length * (skinBtnW + 8)) / 2 + skinBtnW / 2;
 
+    this.skinCircles = [];
     skinTones.forEach(function (st, si) {
       var sx = skinStartX + si * (skinBtnW + 8);
       var cont = self.add.container(sx, 184);
@@ -1485,11 +1487,20 @@ class ProfileScene extends Phaser.Scene {
       cont.add([circle, label]);
       cont.setSize(skinBtnW, 40);
       cont.setInteractive(new Phaser.Geom.Rectangle(-skinBtnW / 2, -20, skinBtnW, 40), Phaser.Geom.Rectangle.Contains);
+      self.skinCircles.push({ gfx: circle, color: st.color });
       cont.on('pointerdown', function () {
         self.avatarSkin = st.color;
         self.drawAvatar(W / 2, 100);
         self.saveAvatar();
-        self.scene.restart();
+        self.skinCircles.forEach(function (sc) {
+          sc.gfx.clear();
+          sc.gfx.fillStyle(sc.color, 1);
+          sc.gfx.fillCircle(0, -4, 14);
+          if (self.avatarSkin === sc.color) {
+            sc.gfx.lineStyle(2, 0x4CAF50, 1);
+            sc.gfx.strokeCircle(0, -4, 16);
+          }
+        });
       });
     });
 
@@ -1505,6 +1516,7 @@ class ProfileScene extends Phaser.Scene {
     ];
     var outfitStartX = W / 2 - (outfits.length * (skinBtnW + 8)) / 2 + skinBtnW / 2;
 
+    this.outfitRects = [];
     outfits.forEach(function (ot, oi) {
       var ox = outfitStartX + oi * (skinBtnW + 8);
       var cont = self.add.container(ox, 240);
@@ -1521,11 +1533,20 @@ class ProfileScene extends Phaser.Scene {
       cont.add([rect, label]);
       cont.setSize(skinBtnW, 40);
       cont.setInteractive(new Phaser.Geom.Rectangle(-skinBtnW / 2, -20, skinBtnW, 40), Phaser.Geom.Rectangle.Contains);
+      self.outfitRects.push({ gfx: rect, color: ot.color });
       cont.on('pointerdown', function () {
         self.avatarOutfit = ot.color;
         self.drawAvatar(W / 2, 100);
         self.saveAvatar();
-        self.scene.restart();
+        self.outfitRects.forEach(function (or2) {
+          or2.gfx.clear();
+          or2.gfx.fillStyle(or2.color, 1);
+          or2.gfx.fillRoundedRect(-14, -10, 28, 20, 4);
+          if (self.avatarOutfit === or2.color) {
+            or2.gfx.lineStyle(2, 0xffd54f, 1);
+            or2.gfx.strokeRoundedRect(-16, -12, 32, 24, 4);
+          }
+        });
       });
     });
 
