@@ -393,13 +393,8 @@ class Level1Scene extends Phaser.Scene {
     this.levelActive = false;
     if (this.timerEvent) this.timerEvent.remove();
 
-    if (this.correctCount === WASTE_ITEMS.length) {
-      var badge = BADGE_CONDITIONS.find(function (b) {
-        return b.name === 'Pahlawan Sampah';
-      });
-      if (badge && this.game.scoreManager.addBadge) {
-        this.game.scoreManager.addBadge('Pahlawan Sampah');
-      }
+    if (this.correctCount === WASTE_ITEMS.length && this.game.scoreManager.addBadge) {
+      this.game.scoreManager.addBadge('Pahlawan Sampah');
     }
 
     this.game.scoreManager.save && this.game.scoreManager.save();
@@ -872,6 +867,7 @@ class Level3Scene extends Phaser.Scene {
 
     this.ROWS = 4;
     this.COLS = 4;
+    this.EMPTY = -1;
     this.CLEAN = 0;
     this.POLLUTED = 1;
     this.movesLeft = 15;
@@ -1186,7 +1182,7 @@ class Level3Scene extends Phaser.Scene {
         }
       }
 
-      self.grid[m.r][m.c] = -1; // mark empty
+      self.grid[m.r][m.c] = self.EMPTY;
     });
   }
 
@@ -1196,10 +1192,10 @@ class Level3Scene extends Phaser.Scene {
     for (var c = 0; c < this.COLS; c++) {
       var writeRow = this.ROWS - 1;
       for (var r = this.ROWS - 1; r >= 0; r--) {
-        if (this.grid[r][c] !== -1) {
+        if (this.grid[r][c] !== this.EMPTY) {
           if (writeRow !== r) {
             this.grid[writeRow][c] = this.grid[r][c];
-            this.grid[r][c] = -1;
+            this.grid[r][c] = this.EMPTY;
           }
           writeRow--;
         }
